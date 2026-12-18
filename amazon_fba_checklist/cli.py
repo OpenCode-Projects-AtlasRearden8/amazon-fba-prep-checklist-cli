@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 from typing import Optional
@@ -17,6 +18,7 @@ from amazon_fba_checklist.checklist import (
 )
 from amazon_fba_checklist.llm import OllamaClient
 from amazon_fba_checklist.storage import ChecklistStorage
+from amazon_fba_checklist.models import Checklist, FbaItem, PrepStep
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -139,12 +141,58 @@ def cmd_complete(args) -> int:
 def cmd_status(args) -> int:
     """Handle the status subcommand."""
     storage = ChecklistStorage(Path(args.checklist))
-    if not storage.list_checklists():
-        print(f"Error: Checklist file '{args.checklist}' not found.", file=sys.stderr)
-        return 1
 
-    shipment_id = storage.list_checklists()[0]
-    checklist = storage.load(shipment_id)
+    # File mode: the given path IS the checklist
+    if storage._is_file_mode:
+        checklist = storage.load(args.checklist.split("/")[-1].replace(".json", ""))
+        # Actually, just load from the path directly since it's the file itself
+        # But load() takes shipment_id, not a path... let's adjust
+        # The shipment_id stored in the file is the stem
+        # We need a different approach — load by reading the file directly
+        # Actually, let's just use storage.load with the stem
+        # But we don't know the stem without reading the file first
+        # Let's simplify: read the file, extract shipment_id, then construct checklist
+        path = Path(args.checklist)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        checklist = Checklist(
+            shipment_id=data["shipment_id"],
+            created_at=data.get("created_at", ""),
+            updated_at=data.get("updated_at", ""),
+        )
+        for asin, item_data in data.get("items", {}).items():
+            steps = [
+                PrepStep(
+                    id=s["id"],
+                    title=s["title"],
+                    instruction=s["instruction"],
+                    category=s["category"],
+                    required=s["required"],
+                    done=s["done"],
+                )
+                for s in item_data.get("prep_steps", [])
+            ]
+            item = FbaItem(
+                asin=item_data["asin"],
+                title=item_data["title"],
+                category=item_data["category"],
+                condition=item_data.get("condition", "new"),
+                quantity=item_data.get("quantity", 1),
+                product_description=item_data.get("product_description"),
+                enhanced_description=item_data.get("enhanced_description"),
+                prep_steps=steps,
+                completed_steps=item_data.get("completed_steps", 0),
+                total_steps=item_data.get("total_steps", 0),
+                percent_complete=item_data.get("percent_complete", 0.0),
+            )
+            checklist.add_item(item)
+    else:
+        # Directory mode: list and load the first matching checklist
+        shipment_ids = storage.list_checklists()
+        if not shipment_ids:
+            print(f"Error: No checklists found in '{args.checklist}'.", file=sys.stderr)
+            return 1
+        checklist = storage.load(shipment_ids[0])
+
     if not checklist:
         print("Error: Could not load checklist.", file=sys.stderr)
         return 1

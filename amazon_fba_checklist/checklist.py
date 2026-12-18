@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Optional
 
 from amazon_fba_checklist.models import Checklist, FbaItem, PrepStep
@@ -56,7 +57,7 @@ def mark_step_done(checklist: Checklist, asin: str, step_id: str) -> bool:
                 round(100.0 * item.completed_steps / item.total_steps, 1)
                 if item.total_steps > 0 else 0.0
             )
-            checklist.updated_at = checklist.updated_at  # noqa
+            checklist.updated_at = datetime.now(timezone.utc).isoformat()
             return True
     return False
 

@@ -11,6 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest>=7.4"]
+llm = ["httpx"]
 
 [project.scripts]
 fba-prep = "amazon_fba_checklist.cli:main"

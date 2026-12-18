@@ -29,7 +29,7 @@ class OllamaClient:
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.timeout = timeout
-        self._client = httpx.Client(timeout=timeout)
+        self._client = httpx.Client(timeout=timeout) if httpx is not None else None
 
     def enhance_product_description(
         self,
@@ -43,7 +43,7 @@ class OllamaClient:
         Returns the enhanced description, or None if the LLM call fails.
         Designed to work with zero configuration when Ollama is running locally.
         """
-        if httpx is None:
+        if httpx is None or self._client is None:
             return None
 
         # Build the prompt based on available info
@@ -89,4 +89,5 @@ Keep it under 500 words. Output only the description text, no reasoning or tags.
             return None
 
     def close(self) -> None:
-        self._client.close()
+        if self._client is not None:
+            self._client.close()
