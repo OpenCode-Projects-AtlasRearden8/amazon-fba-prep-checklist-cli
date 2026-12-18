@@ -1,2 +1,0 @@
-[console_scripts]
-fba-prep = amazon_fba_checklist.cli:main

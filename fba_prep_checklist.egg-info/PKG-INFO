@@ -1,9 +1,0 @@
-Metadata-Version: 2.4
-Name: fba-prep-checklist
-Version: 0.1.0
-Summary: Python CLI that generates formatted FBA prep checklists from ASIN, tracks completion status, outputs Markdown/JSON for inventory prep
-Requires-Python: >=3.10
-License-File: LICENSE
-Provides-Extra: test
-Requires-Dist: pytest>=7.4; extra == "test"
-Dynamic: license-file
