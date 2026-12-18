@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fba-prep-checklist"
+version = "0.1.0"
+description = "Python CLI that generates formatted FBA prep checklists from ASIN, tracks completion status, outputs Markdown/JSON for inventory prep"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+fba-prep = "amazon_fba_checklist.cli:main"

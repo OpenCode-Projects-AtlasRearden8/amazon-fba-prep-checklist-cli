@@ -1,0 +1,6 @@
+Problem: Amazon FBA sellers must prep inventory per Amazon's strict labeling/packaging rules that vary by product category (e.g., "Baby products need poly bags with suffocation warnings," "Glass items require bubble wrap and 'Fragile' stickers"). A seller shipping 50 SKUs wastes hours cross-referencing Amazon's PDF guides or pays $50+/hour to prep services.
+Who: Independent Amazon FBA sellers managing 10-200 SKUs who prep inventory themselves or oversee a small team.
+Today: They guess at requirements using printed Amazon PDFs, copy-paste from seller forums, or outsource to prep centers at $1-3 per unit — error-prone and costly.
+Alternatives: 1) InventoryLab (paid SaaS, $49+/mo, no local-first/offline mode, no LLM enhancement). 2) FBA Prep Checklist Google Sheets templates (static, no ASIN-driven rules, no completion tracking).
+Why this wins: Local-first CLI takes an ASIN + optional details, emits a category-specific Markdown/JSON checklist with completion tracking, and uses a local Ollama LLM (or any OpenAI-compatible endpoint) to enhance product descriptions for listings — zero API keys, zero recurring cost, works offline.
+VERDICT: BUILD
